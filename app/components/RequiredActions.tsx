@@ -51,8 +51,9 @@ export default function RequiredActions({ tasks, completedIds, facilityState }: 
     { label: 'Ongoing', color: '#1a5fa8', bg: '#f4f7fb', border: '#c2ddf0', leftBorder: '#c2ddf0', tasks: ongoingTasks },
   ].filter(g => g.tasks.length > 0)
 
-  const totalApplicable = tasks.length
-  const totalCompleted = tasks.filter(t => checked.has(t.id)).length
+  const scorable = tasks.filter((t: any) => t.urgency !== 'Advisory')
+  const totalApplicable = scorable.length
+  const totalCompleted = scorable.filter((t: any) => checked.has(t.id)).length
   const pct = totalApplicable > 0 ? Math.round((totalCompleted / totalApplicable) * 100) : 0
 
   if (tasks.length === 0) return (
@@ -72,7 +73,7 @@ export default function RequiredActions({ tasks, completedIds, facilityState }: 
         <div>
           <p style={{ fontSize: '14px', fontWeight: '500', color: '#fff', margin: 0 }}>Required Actions</p>
           <p style={{ fontSize: '11px', color: '#8bb4d4', margin: '2px 0 0' }}>
-            {totalCompleted} of {totalApplicable} complete · filtered to your state and modalities
+            {totalCompleted} of {totalApplicable} required actions complete · filtered to your state and modalities
           </p>
         </div>
         <div style={{ textAlign: 'right' }}>

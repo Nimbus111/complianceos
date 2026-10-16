@@ -395,7 +395,7 @@ const isSP = org?.org_type === 'service_provider'
               )}
             </div>
             <p style={{ fontSize: '13px', color: '#827d76', lineHeight: '1.55', marginBottom: '6px' }}>
-              {inspectionReady ? 'All required actions complete — your facility is inspection ready.' : `Check off your Required Actions above to build toward 100% — ${8 - completedTaskIds.length} item${8 - completedTaskIds.length !== 1 ? 's' : ''} remaining.`}
+              {inspectionReady ? 'All required actions complete — your facility is inspection ready.' : `Check off your Required Actions above to build toward 100% — ${nonAdvisoryCount - completedNonAdvisory} item${nonAdvisoryCount - completedNonAdvisory !== 1 ? 's' : ''} remaining.`}
             </p>
             <a href="/dashboard/report" style={{ fontSize: '12px', color: '#1a5fa8', fontWeight: '500', textDecoration: 'none' }}>View Inspection Report →</a>
           </div>
