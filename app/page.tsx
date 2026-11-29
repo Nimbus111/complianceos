@@ -296,7 +296,9 @@ export default function HomePage() {
         .hub-paths { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; }
         .hub-pain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
         .hub-intro { display: flex; align-items: center; justify-content: space-between; gap: 36px; margin-bottom: 22px; }
-        .hub-doc { width: 232px; flex-shrink: 0; filter: drop-shadow(0 14px 28px rgba(13, 45, 94, 0.16)); }
+        .hub-doc-wrap { position: relative; width: 232px; flex-shrink: 0; filter: drop-shadow(0 14px 28px rgba(13, 45, 94, 0.16)); }
+        .hub-doc { width: 100%; display: block; }
+        .hub-stamp { position: absolute; width: 52%; left: 24%; bottom: 5%; mix-blend-mode: multiply; transform: rotate(-8deg); pointer-events: none; }
         .hub-amount { white-space: nowrap; font-size: 34px !important; }
         @media (max-width: 1100px) {
           .hub-amount { font-size: 28px !important; }
@@ -305,7 +307,7 @@ export default function HomePage() {
           .hub-paths, .hub-pain { grid-template-columns: 1fr; }
           .hub-amount { white-space: normal; font-size: 30px !important; }
           .hub-intro { flex-direction: column; align-items: flex-start; gap: 18px; }
-          .hub-doc { width: 180px; }
+          .hub-doc-wrap { width: 180px; }
         }
       `}</style>
 
@@ -328,7 +330,10 @@ export default function HomePage() {
                 Avoid state fines up to <span style={{ fontWeight: '700' }}>$50K</span> per violation!!
               </p>
             </div>
-            <img className="hub-doc" src="/violation-notice.svg?v=3" alt="Notice of Violation marked with a stamped red X" />
+            <div className="hub-doc-wrap">
+              <img className="hub-doc" src="/violation-notice.svg?v=5" alt="" />
+              <img className="hub-stamp" src="/stamp-x.jpg" alt="Red rubber stamp with an X" />
+            </div>
           </div>
 
           <div style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '12px', padding: '18px 18px 16px', boxShadow: '0 8px 24px rgba(13, 45, 94, 0.06)' }}>
