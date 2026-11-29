@@ -3,6 +3,9 @@ import { redirect } from 'next/navigation'
 import SendReminderButton from '../../components/SendReminderButton'
 import InviteManagerButton from '../../components/InviteManagerButton'
 import EnterpriseActivityTracker from '../../components/EnterpriseActivityTracker'
+import AddLocationForm from '../../components/AddLocationForm'
+import EnterLocationButton from '../../components/EnterLocationButton'
+import { locationLimit } from '@/lib/enterprise'
 
 function statusColors(pct: number) {
   if (pct >= 90) return { border: '#b8e8cc', bg: '#f8fffe', bar: '#40916c', badge: '#edfaf3', badgeText: '#2d6a4f', badgeBorder: '#b8e8cc', label: 'Inspection ready' }
@@ -29,6 +32,8 @@ export default async function EnterpriseDashboard() {
     .eq('enterprise_org_id', profile.org_id)
 
   const sites = siteLinks || []
+  const locationCap = locationLimit(org?.subscription_tier)
+  const locationsRemaining = locationCap === null ? null : locationCap - sites.length
   const siteIds = sites.map(s => s.site_org_id).filter(Boolean)
 
   const actNow = new Date()
@@ -114,6 +119,13 @@ export default async function EnterpriseDashboard() {
         <div style={{ marginBottom: '28px' }}>
           <h1 style={{ fontSize: '24px', fontWeight: '500', color: '#0d2d5e', marginBottom: '4px' }}>Compliance Portfolio</h1>
           <p style={{ fontSize: '13px', color: '#827d76' }}>All facilities sorted by compliance level — sites needing attention appear first.</p>
+          <p style={{ fontSize: '13px', color: '#0d2d5e', fontWeight: '600' }}>
+            {sites.length} of {locationCap ?? 'unlimited'} locations
+          </p>
+        </div>
+
+        <div style={{ marginBottom: '20px' }}>
+          <AddLocationForm remaining={locationsRemaining} />
         </div>
 
         {/* Summary metrics */}
@@ -135,7 +147,7 @@ export default async function EnterpriseDashboard() {
         {sites.length === 0 ? (
           <div style={{ background: '#fff', border: '1px dashed #c2ddf0', borderRadius: '12px', padding: '64px 24px', textAlign: 'center' }}>
             <p style={{ fontSize: '15px', fontWeight: '500', color: '#0d2d5e', marginBottom: '8px' }}>No sites configured yet</p>
-            <p style={{ fontSize: '13px', color: '#a8a39c' }}>Contact The Radiology Coach to add your clinic locations.</p>
+            <p style={{ fontSize: '13px', color: '#a8a39c' }}>Add the first location with the button above, or use the setup link from The Radiology Coach.</p>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
@@ -231,6 +243,7 @@ export default async function EnterpriseDashboard() {
                       style={{ fontSize: '12px', fontWeight: '500', color: '#4a6d8c', textDecoration: 'none' }}>
                       Report →
                     </a>
+                    <EnterLocationButton targetOrgId={link.site_org_id} label="Edit this location" destination="/dashboard" />
                     <a href={`/dashboard?site=${link.site_org_id}`}
                       style={{ fontSize: '12px', fontWeight: '500', color: '#1a5fa8', textDecoration: 'none' }}>
                       Open dashboard →

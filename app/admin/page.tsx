@@ -29,7 +29,7 @@ export default async function AdminPage() {
 
   const { data: enterprises } = await supabase
     .from('organizations')
-    .select('id, name, created_at')
+    .select('id, name, created_at, subscription_tier')
     .eq('org_type', 'enterprise')
     .order('created_at', { ascending: false })
 
