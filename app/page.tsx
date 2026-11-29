@@ -295,6 +295,11 @@ export default function HomePage() {
         .hub-search { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
         .hub-paths { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; }
         .hub-pain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .hub-toolkit { list-style: none; margin: 0; padding: 18px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 32px; background: #fff; border: 1px solid #dce8f5; border-radius: 12px; }
+        .hub-toolkit li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.4; color: #0d2d5e; font-weight: 500; }
+        .hub-toolkit li::before { content: ""; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #1a5fa8; }
+        .hub-toolkit li.hub-more { color: #4a6d8c; font-weight: 500; font-style: italic; }
+        .hub-toolkit li.hub-more::before { background: #c2ddf0; }
         .hub-intro { display: flex; align-items: center; justify-content: space-between; gap: 36px; margin-bottom: 22px; }
         .hub-doc-wrap { position: relative; width: 232px; flex-shrink: 0; filter: drop-shadow(0 14px 28px rgba(13, 45, 94, 0.16)); }
         .hub-doc { width: 100%; display: block; }
@@ -304,7 +309,7 @@ export default function HomePage() {
           .hub-amount { font-size: 28px !important; }
         }
         @media (max-width: 720px) {
-          .hub-paths, .hub-pain { grid-template-columns: 1fr; }
+          .hub-paths, .hub-pain, .hub-toolkit { grid-template-columns: 1fr; }
           .hub-amount { white-space: normal; font-size: 30px !important; }
           .hub-intro { flex-direction: column; align-items: flex-start; gap: 18px; }
           .hub-doc-wrap { width: 180px; }
@@ -437,9 +442,9 @@ export default function HomePage() {
                 </div>
                 <div style={{ background: '#0d2d5e', borderRadius: '12px', padding: '22px 20px' }}>
                   <p style={{ fontSize: '11px', fontWeight: '600', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#8bb4d4', margin: '0 0 8px' }}>Subscribe</p>
-                  <p style={{ fontSize: '18px', fontWeight: '600', color: '#fff', margin: '0 0 8px', lineHeight: '1.3' }}>Let the platform walk you through it</p>
+                  <p style={{ fontSize: '18px', fontWeight: '600', color: '#fff', margin: '0 0 8px', lineHeight: '1.3' }}>Keep this clinic ready for good</p>
                   <p style={{ fontSize: '14px', color: '#c5d8ea', lineHeight: '1.6', margin: '0 0 16px' }}>
-                    The Compliance Hub turns this result into the steps, calendar, documents, and inspection report for your facility.
+                    The trial walks you through the requirements. Membership keeps the permanent record: documents in one place, reminders before deadlines, official state forms, coaching for a newer manager, and a history of renewals and certifications.
                   </p>
                   <a href="/get-started" style={{ display: 'inline-block', background: '#fff', color: '#0d2d5e', fontSize: '14px', fontWeight: '600', padding: '11px 18px', borderRadius: '8px', textDecoration: 'none' }}>
                     Start the 14-day trial
@@ -490,40 +495,35 @@ export default function HomePage() {
       </div>
     </div>
 
-    {/* What members get */}
     <div style={{ marginBottom: '20px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-        <span style={{ fontSize: '11px', fontWeight: '500', color: '#0d2d5e', letterSpacing: '0.1em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>Everything in a Professional membership</span>
+        <span style={{ fontSize: '11px', fontWeight: '600', color: '#0d2d5e', letterSpacing: '0.1em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>An X-ray Manager's Toolkit</span>
         <div style={{ flex: 1, height: '1px', background: '#c2ddf0' }} />
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px' }}>
+      <ul className="hub-toolkit">
         {[
-          { title: 'Compliance calendar', desc: 'Every registration renewal, QA deadline, inspection date, and dosimetry exchange auto-tracked for your state and modality.', highlight: true },
-          { title: 'RSP / RPP builder', desc: 'Generate your complete Radiation Protection Program as a professional PDF in minutes — not the weeks it takes starting from scratch.', highlight: true },
-          { title: 'AI compliance assistant', desc: 'Ask any compliance question and get a cited, state-specific answer instantly. No more guessing or waiting for callbacks.', highlight: false },
-          { title: 'Document repository', desc: 'Store all your compliance documents — registrations, inspection reports, dosimetry records, equipment logs — with expiration tracking.', highlight: false },
-          { title: 'Equipment inventory', desc: 'Track every x-ray unit with its registration numbers, service history, and QA records. Copy registration numbers in one tap during inspections.', highlight: false },
-          { title: 'State documents', desc: 'Every form, application, and regulatory document for your state — pre-identified and one click away. No more searching state websites.', highlight: false },
-          { title: 'Keys to Success checklist', desc: 'A guided 21-item compliance checklist with expert video guidance from The Radiology Coach. Watch your compliance score climb toward Inspection Ready.', highlight: false },
-          { title: 'Inspection report', desc: 'A single printable compliance report showing everything — equipment, documents, calendar, checklist — ready for any state inspector in seconds.', highlight: false },
-        ].map(item => (
-          <div key={item.title} style={{ background: item.highlight ? '#0d2d5e' : '#fff', border: `1px solid ${item.highlight ? '#0d2d5e' : '#dce8f5'}`, borderRadius: '10px', padding: '16px 18px', display: 'flex', gap: '12px', alignItems: 'flex-start' }}>
-            <span style={{ fontSize: '16px', color: item.highlight ? '#8bb4d4' : '#c2ddf0', flexShrink: 0, marginTop: '2px' }}>✓</span>
-            <div>
-              <p style={{ fontSize: '13px', fontWeight: '500', color: item.highlight ? '#fff' : '#0d2d5e', marginBottom: '4px' }}>{item.title}</p>
-              <p style={{ fontSize: '12px', color: item.highlight ? '#8bb4d4' : '#827d76', lineHeight: '1.55' }}>{item.desc}</p>
-            </div>
-          </div>
-        ))}
-      </div>
+          'State Rules Checklist',
+          'Inventory Tracker for all x-ray machines and accessories',
+          'X-ray Department Calendar and Reminders',
+          'X-ray Machine Quality Control Program',
+          'Important Document Organizer and Repository',
+          'Dosimetry Tracking',
+          'State Documents and Forms Library',
+          'Radiation Protection Protocol Builder',
+          "An X-ray Manager's Keys to Success",
+          'Inspection Reports',
+          'Training Reports',
+        ].map(item => <li key={item}>{item}</li>)}
+        <li className="hub-more">and more</li>
+      </ul>
     </div>
 
     {/* Pricing CTA */}
     <div style={{ background: '#0d2d5e', borderRadius: '12px', padding: '24px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '24px', flexWrap: 'wrap', marginBottom: '20px' }}>
       <div>
-        <p style={{ color: '#fff', fontSize: '17px', fontWeight: '600', marginBottom: '6px' }}>Walk through every requirement for your facility</p>
-        <p style={{ color: '#8bb4d4', fontSize: '13px', lineHeight: '1.6', maxWidth: '480px' }}>
-          Professional membership is $49 a month. The platform turns state rules into steps, a calendar, documents, and an inspection report. Cancel anytime.
+        <p style={{ color: '#fff', fontSize: '17px', fontWeight: '600', marginBottom: '6px' }}>The trial sets the clinic up. Membership keeps it ready.</p>
+        <p style={{ color: '#8bb4d4', fontSize: '13px', lineHeight: '1.6', maxWidth: '520px' }}>
+          Fourteen days walks a manager through the state requirements. After that, the record stays: documents in one place, reminders before important dates, official forms at hand, coaching for a newer manager, and a history of renewals and certifications. $49 a month. Cancel anytime.
         </p>
       </div>
       <div style={{ display: 'flex', gap: '10px', flexShrink: 0 }}>
