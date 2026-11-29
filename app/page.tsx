@@ -291,65 +291,78 @@ export default function HomePage() {
         </div>
       </nav>
 
-      <div style={{ background: '#f0f4f8', padding: '48px 24px 40px' }}>
-        <div style={{ maxWidth: '860px', margin: '0 auto' }}>
-          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '6px', background: '#e8f3fb', border: '1px solid #c2ddf0', borderRadius: '20px', padding: '4px 12px', marginBottom: '20px' }}>
-            <span style={{ fontSize: '11px', fontWeight: '500', color: '#1a5fa8', textTransform: 'uppercase', letterSpacing: '0.07em' }}>Preview your state's requirements — free
- — all 50 states</span>
-          </div>
-          <h1 style={{ fontSize: '36px', fontWeight: '500', color: '#0d2d5e', lineHeight: '1.2', marginBottom: '12px', maxWidth: '640px' }}>
-            The compliance system your x-ray facility has been missing...
+      <style>{`
+        .hub-search { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
+        .hub-paths { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; }
+        .hub-pain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .hub-intro { display: flex; align-items: center; justify-content: space-between; gap: 36px; margin-bottom: 22px; }
+        .hub-doc { width: 232px; flex-shrink: 0; filter: drop-shadow(0 14px 28px rgba(13, 45, 94, 0.16)); }
+        .hub-amount { white-space: nowrap; font-size: 34px !important; }
+        @media (max-width: 1100px) {
+          .hub-amount { font-size: 28px !important; }
+        }
+        @media (max-width: 720px) {
+          .hub-paths, .hub-pain { grid-template-columns: 1fr; }
+          .hub-amount { white-space: normal; font-size: 30px !important; }
+          .hub-intro { flex-direction: column; align-items: flex-start; gap: 18px; }
+          .hub-doc { width: 180px; }
+        }
+      `}</style>
 
-          </h1>
-          <p style={{ fontSize: '15px', color: '#4a6d8c', lineHeight: '1.65', maxWidth: '580px', marginBottom: '32px' }}>
-            ComplianceOS is the all-in-one compliance management platform for medical facilities that operate x-ray equipment. Every requirement, deadline, document, and program — organized in one place so your facility is always ready, even when you're not in the room.
-
+      <div style={{ background: '#0d2d5e', padding: '18px 24px' }}>
+        <div style={{ maxWidth: '1040px', margin: '0 auto' }}>
+          <p style={{ margin: 0, fontSize: '22px', fontWeight: '600', color: '#fff', lineHeight: 1.3 }}>
+            Is your clinic <span style={{ letterSpacing: '0.04em' }}>EXPOSED?</span>
           </p>
-          {/* Pain section */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '12px', marginTop: '28px', marginBottom: '32px', maxWidth: '860px' }}>
-            {[
-              { icon: '🔴', title: 'The unannounced inspection', body: 'State inspectors don\'t schedule visits. Your documentation needs to be ready every single day — not just when you\'re expecting them.' },
-              { icon: '🔴', title: 'Staff turnover takes compliance with it', body: 'When the person who manages compliance leaves, their knowledge goes with them. One platform keeps the entire team informed.' },
-              { icon: '🔴', title: 'Equipment shutdown is expensive', body: 'Inspection violations can seal your equipment on the spot. Every cancelled patient appointment is lost revenue and broken trust.' },
-            ].map((card, i) => (
-              <div key={i} style={{ background: '#fff', border: '1px solid #f5c6c9', borderRadius: '10px', padding: '16px 18px' }}>
-                <span style={{ fontSize: '18px', display: 'block', marginBottom: '8px' }}>{card.icon}</span>
-                <p style={{ fontSize: '13px', fontWeight: '600', color: '#0d2d5e', margin: '0 0 6px', lineHeight: '1.4' }}>{card.title}</p>
-                <p style={{ fontSize: '13px', color: '#4a6d8c', margin: 0, lineHeight: '1.6' }}>{card.body}</p>
-              </div>
-            ))}
-          </div>
-          <p style={{ fontSize: '14px', fontWeight: '500', color: '#0d2d5e', marginBottom: '16px' }}>See what ComplianceOS already knows about your state and facility:</p>
+        </div>
+      </div>
 
-          <div style={{ display: 'flex', gap: '12px', alignItems: 'flex-end', flexWrap: 'wrap' }}>
-            <div style={{ flex: 1, minWidth: '160px' }}>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', color: '#1a5fa8', marginBottom: '6px' }}>State</label>
-              <select value={state} onChange={e => setState(e.target.value)}
-                style={{ width: '100%', height: '44px', border: '1px solid #c2ddf0', borderRadius: '8px', padding: '0 12px', fontSize: '13px', color: '#0d2d5e', background: '#fff', cursor: 'pointer', outline: 'none' }}>
-                <option value="">Select state...</option>
-                {US_STATES.map(s => <option key={s} value={s}>{s}</option>)}
-              </select>
+      <div style={{ background: '#f0f4f8', padding: '28px 24px 36px' }}>
+        <div style={{ maxWidth: '1040px', margin: '0 auto' }}>
+          <div className="hub-intro">
+            <div>
+              <h1 className="hub-amount" style={{ fontWeight: '600', color: '#0d2d5e', lineHeight: '1.15', margin: '0 0 12px', letterSpacing: '-0.02em' }}>
+                Get your x-ray machines compliant today
+              </h1>
+              <p style={{ fontSize: '18px', color: '#0d2d5e', lineHeight: '1.5', margin: 0, fontWeight: '500' }}>
+                Avoid state fines up to <span style={{ fontWeight: '700' }}>$50K</span> per violation!!
+              </p>
             </div>
-            <div style={{ flex: 1, minWidth: '160px' }}>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', color: '#1a5fa8', marginBottom: '6px' }}>Facility type</label>
-              <select value={facilityType} onChange={e => setFacilityType(e.target.value)}
-                style={{ width: '100%', height: '44px', border: '1px solid #c2ddf0', borderRadius: '8px', padding: '0 12px', fontSize: '13px', color: '#0d2d5e', background: '#fff', cursor: 'pointer', outline: 'none' }}>
-                <option value="">All facility types</option>
-                {facilityTypes.map(f => <option key={f.id} value={f.facility_type_name}>{f.facility_type_name}</option>)}
-              </select>
+            <img className="hub-doc" src="/violation-notice.svg?v=3" alt="Notice of Violation marked with a stamped red X" />
+          </div>
+
+          <div style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '12px', padding: '18px 18px 16px', boxShadow: '0 8px 24px rgba(13, 45, 94, 0.06)' }}>
+            <p style={{ fontSize: '15px', fontWeight: '600', color: '#0d2d5e', margin: '0 0 14px' }}>See the requirements for your clinic.</p>
+            <div className="hub-search">
+              <div style={{ flex: 1, minWidth: '160px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#0d2d5e', marginBottom: '6px', letterSpacing: '0.04em', textTransform: 'uppercase' }}>State</label>
+                <select value={state} onChange={e => setState(e.target.value)}
+                  style={{ width: '100%', height: '48px', border: '1.5px solid #1a5fa8', borderRadius: '8px', padding: '0 12px', fontSize: '14px', color: '#0d2d5e', background: '#fff', cursor: 'pointer', outline: 'none' }}>
+                  <option value="">Select state...</option>
+                  {US_STATES.map(s => <option key={s} value={s}>{s}</option>)}
+                </select>
+              </div>
+              <div style={{ flex: 1, minWidth: '160px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#0d2d5e', marginBottom: '6px', letterSpacing: '0.04em', textTransform: 'uppercase' }}>Facility type</label>
+                <select value={facilityType} onChange={e => setFacilityType(e.target.value)}
+                  style={{ width: '100%', height: '48px', border: '1.5px solid #1a5fa8', borderRadius: '8px', padding: '0 12px', fontSize: '14px', color: '#0d2d5e', background: '#fff', cursor: 'pointer', outline: 'none' }}>
+                  <option value="">All facility types</option>
+                  {facilityTypes.map(f => <option key={f.id} value={f.facility_type_name}>{f.facility_type_name}</option>)}
+                </select>
+              </div>
+              <div style={{ flex: 1, minWidth: '160px' }}>
+                <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#0d2d5e', marginBottom: '6px', letterSpacing: '0.04em', textTransform: 'uppercase' }}>Modality</label>
+                <select value={modality} onChange={e => setModality(e.target.value)}
+                  style={{ width: '100%', height: '48px', border: '1.5px solid #1a5fa8', borderRadius: '8px', padding: '0 12px', fontSize: '14px', color: '#0d2d5e', background: '#fff', cursor: 'pointer', outline: 'none' }}>
+                  <option value="">All modalities</option>
+                  {modalities.map(m => <option key={m.id} value={m.modality_name}>{m.modality_name}</option>)}
+                </select>
+              </div>
+              <button onClick={handleSearch} disabled={!canSearch || loading}
+                style={{ height: '48px', padding: '0 28px', background: canSearch ? '#0d2d5e' : '#c2ddf0', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '15px', fontWeight: '600', cursor: canSearch ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
+                {loading ? 'Searching...' : 'Search'}
+              </button>
             </div>
-            <div style={{ flex: 1, minWidth: '160px' }}>
-              <label style={{ display: 'block', fontSize: '12px', fontWeight: '500', color: '#1a5fa8', marginBottom: '6px' }}>Imaging modality</label>
-              <select value={modality} onChange={e => setModality(e.target.value)}
-                style={{ width: '100%', height: '44px', border: '1px solid #c2ddf0', borderRadius: '8px', padding: '0 12px', fontSize: '13px', color: '#0d2d5e', background: '#fff', cursor: 'pointer', outline: 'none' }}>
-                <option value="">All modalities</option>
-                {modalities.map(m => <option key={m.id} value={m.modality_name}>{m.modality_name}</option>)}
-              </select>
-            </div>
-            <button onClick={handleSearch} disabled={!canSearch || loading}
-              style={{ height: '44px', padding: '0 28px', background: canSearch ? '#0d2d5e' : '#c2ddf0', color: '#fff', border: 'none', borderRadius: '8px', fontSize: '14px', fontWeight: '500', cursor: canSearch ? 'pointer' : 'default', whiteSpace: 'nowrap' }}>
-              {loading ? 'Searching...' : 'Search'}
-            </button>
           </div>
         </div>
       </div>
@@ -406,26 +419,28 @@ export default function HomePage() {
 
             <div style={{ marginBottom: '28px' }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '16px' }}>
-                <span style={{ fontSize: '11px', fontWeight: '500', color: '#0d2d5e', letterSpacing: '0.1em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>Members-only access</span>
+                <span style={{ fontSize: '11px', fontWeight: '600', color: '#0d2d5e', letterSpacing: '0.1em', textTransform: 'uppercase', whiteSpace: 'nowrap' }}>What you do with this result</span>
                 <div style={{ flex: 1, height: '1px', background: '#c2ddf0' }} />
               </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: '14px' }}>
-                {[
-                  { title: 'State forms & applications', desc: 'Downloadable registration applications, renewal forms, CON submission packets, and shielding plan checklists pre-identified for your state and modality.' },
-                  { title: 'Regulatory update alerts', desc: 'Get notified when your state updates radiation control regulations, matched to your facility type and modalities.' },
-                  { title: 'AI compliance assistant', desc: 'Ask unlimited questions about your specific compliance situation and get instant, citation-backed answers.' },
-                ].map(item => (
-                  <div key={item.title} style={{ background: '#fff', border: '1px dashed #c2ddf0', borderRadius: '10px', padding: '16px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: '10px' }}>
-                      <span style={{ fontSize: '10px', fontWeight: '500', color: '#827d76', background: '#f4f7fb', border: '1px solid #e8e6e2', borderRadius: '20px', padding: '2px 8px' }}>Members only</span>
-                    </div>
-                    <p style={{ fontSize: '13px', fontWeight: '500', color: '#0d2d5e', marginBottom: '6px' }}>{item.title}</p>
-                    <p style={{ fontSize: '12px', color: '#827d76', lineHeight: '1.55', marginBottom: '12px' }}>{item.desc}</p>
-                    <a href="/get-started" style={{ fontSize: '12px', fontWeight: '500', color: '#1a5fa8', textDecoration: 'none' }}>
-                      Unlock with membership →
-                    </a>
-                  </div>
-                ))}
+              <div className="hub-paths">
+                <div style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '12px', padding: '22px 20px' }}>
+                  <p style={{ fontSize: '11px', fontWeight: '600', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#827d76', margin: '0 0 8px' }}>Do it yourself</p>
+                  <p style={{ fontSize: '18px', fontWeight: '600', color: '#0d2d5e', margin: '0 0 8px', lineHeight: '1.3' }}>Read the state site on your own</p>
+                  <p style={{ fontSize: '14px', color: '#4a6d8c', lineHeight: '1.6', margin: 0 }}>
+                    Go to the state website, open the PDFs, and work out which rules apply to this facility and this equipment.
+                  </p>
+                </div>
+                <div style={{ background: '#0d2d5e', borderRadius: '12px', padding: '22px 20px' }}>
+                  <p style={{ fontSize: '11px', fontWeight: '600', letterSpacing: '0.08em', textTransform: 'uppercase', color: '#8bb4d4', margin: '0 0 8px' }}>Subscribe</p>
+                  <p style={{ fontSize: '18px', fontWeight: '600', color: '#fff', margin: '0 0 8px', lineHeight: '1.3' }}>Let the platform walk you through it</p>
+                  <p style={{ fontSize: '14px', color: '#c5d8ea', lineHeight: '1.6', margin: '0 0 16px' }}>
+                    The Compliance Hub turns this result into the steps, calendar, documents, and inspection report for your facility.
+                  </p>
+                  <a href="/get-started" style={{ display: 'inline-block', background: '#fff', color: '#0d2d5e', fontSize: '14px', fontWeight: '600', padding: '11px 18px', borderRadius: '8px', textDecoration: 'none' }}>
+                    Start the 14-day trial
+                  </a>
+                  <p style={{ fontSize: '12px', color: '#8bb4d4', margin: '10px 0 0' }}>Professional membership is $49 a month. Cancel anytime.</p>
+                </div>
               </div>
             </div>
 
@@ -439,6 +454,19 @@ export default function HomePage() {
 
         {!searched && (
   <div>
+
+    <div className="hub-pain" style={{ marginBottom: '20px' }}>
+      {[
+        { title: 'The unannounced inspection', body: 'State inspectors do not schedule visits. Documentation has to be ready every day.' },
+        { title: 'Staff turnover takes compliance with it', body: 'When the person who managed compliance leaves, the record of what was done leaves with them.' },
+        { title: 'A citation can stop the room', body: 'A violation can seal equipment. Cancelled appointments are lost revenue.' },
+      ].map(card => (
+        <div key={card.title} style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '10px', padding: '16px 18px' }}>
+          <p style={{ fontSize: '13px', fontWeight: '600', color: '#0d2d5e', margin: '0 0 6px', lineHeight: '1.4' }}>{card.title}</p>
+          <p style={{ fontSize: '13px', color: '#4a6d8c', margin: 0, lineHeight: '1.6' }}>{card.body}</p>
+        </div>
+      ))}
+    </div>
 
     {/* Authority section */}
     <div style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '12px', padding: '28px 32px', marginBottom: '20px', display: 'flex', gap: '28px', alignItems: 'center' }}>
@@ -488,14 +516,14 @@ export default function HomePage() {
     {/* Pricing CTA */}
     <div style={{ background: '#0d2d5e', borderRadius: '12px', padding: '24px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '24px', flexWrap: 'wrap', marginBottom: '20px' }}>
       <div>
-        <p style={{ color: '#fff', fontSize: '17px', fontWeight: '500', marginBottom: '6px' }}>Cancel anytime</p>
+        <p style={{ color: '#fff', fontSize: '17px', fontWeight: '600', marginBottom: '6px' }}>Walk through every requirement for your facility</p>
         <p style={{ color: '#8bb4d4', fontSize: '13px', lineHeight: '1.6', maxWidth: '480px' }}>
-          Search all 50 states free, forever. Upgrade to a Professional membership for your facility's full compliance toolkit — calendar, documents, AI, forms, RPP builder, and more.
+          Professional membership is $49 a month. The platform turns state rules into steps, a calendar, documents, and an inspection report. Cancel anytime.
         </p>
       </div>
       <div style={{ display: 'flex', gap: '10px', flexShrink: 0 }}>
-        <a href="/get-started" style={{ background: '#fff', color: '#0d2d5e', fontSize: '13px', fontWeight: '500', padding: '10px 24px', borderRadius: '8px', textDecoration: 'none', whiteSpace: 'nowrap' }}>
-          Create free account
+        <a href="/get-started" style={{ background: '#fff', color: '#0d2d5e', fontSize: '13px', fontWeight: '600', padding: '10px 24px', borderRadius: '8px', textDecoration: 'none', whiteSpace: 'nowrap' }}>
+          Start the 14-day trial
         </a>
         <a href="/login" style={{ background: 'transparent', color: '#8bb4d4', fontSize: '13px', padding: '10px 20px', borderRadius: '8px', textDecoration: 'none', border: '1px solid rgba(255,255,255,0.2)', whiteSpace: 'nowrap' }}>
           Sign in
@@ -522,18 +550,6 @@ export default function HomePage() {
 )}
 
       </div>
-
-      {searched && results && results.length > 0 && (
-        <div style={{ background: '#0d2d5e', padding: '28px 32px', display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: '16px' }}>
-          <div>
-            <p style={{ color: '#fff', fontSize: '16px', fontWeight: '500', marginBottom: '4px' }}>Ready to take action on what you just found?</p>
-            <p style={{ color: '#8bb4d4', fontSize: '13px', margin: 0 }}>Members get forms, update alerts, AI assistance, compliance calendar, document repository, and more.</p>
-          </div>
-          <a href="/get-started" style={{ background: '#fff', color: '#0d2d5e', fontSize: '13px', fontWeight: '500', padding: '10px 24px', borderRadius: '8px', textDecoration: 'none', whiteSpace: 'nowrap' }}>
-            Become a member
-          </a>
-        </div>
-      )}
 
     </div>
   )
