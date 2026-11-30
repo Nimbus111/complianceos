@@ -32,7 +32,7 @@ export default async function EnterpriseDashboard() {
     .eq('enterprise_org_id', profile.org_id)
 
   const sites = siteLinks || []
-  const locationCap = locationLimit(org?.subscription_tier)
+  const locationCap = locationLimit(org?.notes, org?.subscription_tier)
   const locationsRemaining = locationCap === null ? null : locationCap - sites.length
   const siteIds = sites.map(s => s.site_org_id).filter(Boolean)
 

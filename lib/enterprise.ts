@@ -1,9 +1,12 @@
-export function locationLimit(tier: string | null | undefined): number | null {
-  const match = tier?.match(/^locations:(\d+)$/)
-  return match ? Number(match[1]) : null
+export function locationLimit(...sources: (string | null | undefined)[]): number | null {
+  for (const source of sources) {
+    const match = source?.match(/locations:(\d+)/)
+    if (match) return Number(match[1])
+  }
+  return null
 }
 
-export function locationsTier(limit: number) {
+export function locationNote(limit: number) {
   return `locations:${limit}`
 }
 
@@ -22,14 +25,14 @@ export async function createLocation(db: Db, input: {
 }) {
   const { data: enterprise, error: enterpriseError } = await db
     .from('organizations')
-    .select('id, org_type, subscription_tier')
+    .select('id, org_type, subscription_tier, notes')
     .eq('id', input.enterpriseOrgId)
     .single()
 
   if (enterpriseError || !enterprise) return { error: 'Organization not found.' }
   if (enterprise.org_type !== 'enterprise') return { error: 'That organization is not an enterprise group.' }
 
-  const limit = locationLimit(enterprise.subscription_tier)
+  const limit = locationLimit(enterprise.notes, enterprise.subscription_tier)
   const { count } = await db
     .from('enterprise_sites')
     .select('id', { count: 'exact', head: true })

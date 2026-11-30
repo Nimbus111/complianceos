@@ -1,6 +1,6 @@
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdmin } from '@supabase/supabase-js'
-import { locationsTier } from '@/lib/enterprise'
+import { locationNote } from '@/lib/enterprise'
 import { NextResponse } from 'next/server'
 
 async function requireAdmin() {
@@ -52,7 +52,7 @@ export async function POST(request: Request) {
 
   const { data: org, error: orgErr } = await db
     .from('organizations')
-    .insert({ name: body.name, org_type: 'enterprise', subscription_tier: locationsTier(limit) })
+    .insert({ name: body.name, org_type: 'enterprise', subscription_tier: 'free', notes: locationNote(limit) })
     .select('id')
     .single()
 
