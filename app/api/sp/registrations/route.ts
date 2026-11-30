@@ -1,5 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
+import { createClient as createAdmin } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
+import { ensureOrgReferralCode } from '@/lib/referral'
 
 export async function GET() {
   const supabase = await createClient()
@@ -7,7 +9,11 @@ export async function GET() {
   if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
   const { data: profile } = await supabase.from('profiles').select('org_id').eq('id', user.id).single()
-  const { data: org } = await supabase.from('organizations').select('referral_code').eq('id', profile?.org_id).single()
+  let referralCode = ''
+  if (profile?.org_id && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const admin = createAdmin(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY)
+    referralCode = await ensureOrgReferralCode(admin, profile.org_id) || ''
+  }
 
   const { data: registrations } = await supabase
     .from('sp_state_registrations')
@@ -28,7 +34,7 @@ export async function GET() {
     return { ...reg, renewal_frequency: rules?.renewal_frequency, annual_renewal_date: rules?.annual_renewal_date, reporting: rules?.reporting }
   })
 
-  return NextResponse.json({ registrations: merged, allStateRules: allStateRules || [], referralCode: org?.referral_code || '' })
+  return NextResponse.json({ registrations: merged, allStateRules: allStateRules || [], referralCode })
 }
 
 export async function POST(request: Request) {

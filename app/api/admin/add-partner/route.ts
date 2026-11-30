@@ -1,6 +1,7 @@
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdmin } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
+import { referralUrl, uniqueReferralCode } from '@/lib/referral'
 
 const admin = createAdmin(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -16,13 +17,15 @@ export async function POST(request: Request) {
   if (profile?.role !== 'admin') return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
   const { name, email, notes } = await request.json()
+  const referralCode = await uniqueReferralCode(admin, name)
 
   // Create organization
   const { data: org, error: orgError } = await admin.from('organizations').insert({
     name,
     org_type: 'service_provider',
     partner_since: new Date().toISOString(),
-    notes
+    notes,
+    referral_code: referralCode,
   }).select().single()
 
   if (orgError) return NextResponse.json({ error: orgError.message }, { status: 500 })
@@ -59,5 +62,10 @@ export async function POST(request: Request) {
     email
   })
 
-  return NextResponse.json({ status: 'created', org_id: org.id })
+  return NextResponse.json({
+    status: 'created',
+    org_id: org.id,
+    referral_code: referralCode,
+    referral_url: referralUrl(referralCode),
+  })
 }

@@ -36,6 +36,11 @@ export default function SPSettingsPage() {
     const { data: profile } = await supabase.from('profiles').select('org_id').eq('id', user.id).single()
     if (!profile?.org_id) { router.push('/onboarding'); return }
     const { data: orgData } = await supabase.from('organizations').select('*').eq('id', profile.org_id).single()
+    if (orgData?.org_type === 'service_provider' && !orgData.referral_code) {
+      const linkRes = await fetch('/api/sp/referral-link', { method: 'POST' })
+      const link = await linkRes.json()
+      if (link.referral_code) orgData.referral_code = link.referral_code
+    }
     setOrg(orgData)
     if (orgData?.payout_method) setPayoutMethod(orgData.payout_method)
     if (orgData?.payout_detail) setPayoutDetail(orgData.payout_detail)

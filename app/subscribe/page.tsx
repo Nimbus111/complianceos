@@ -1,4 +1,5 @@
 import { createClient } from '@/lib/supabase/server'
+import { createClient as createAdmin } from '@supabase/supabase-js'
 import { redirect } from 'next/navigation'
 import SubscribeButton from '../components/SubscribeButton'
 
@@ -6,10 +7,31 @@ export default async function SubscribePage({ searchParams }: { searchParams: an
   const supabase = await createClient()
   const { data: { user } } = await supabase.auth.getUser()
   if (!user) redirect('/login')
-const refCode = (await searchParams)?.ref || null
+let refCode = (await searchParams)?.ref || null
   const { data: profile } = await supabase
     .from('profiles').select('org_id').eq('id', user.id).single()
   if (!profile?.org_id) redirect('/onboarding')
+
+  if (!refCode && process.env.SUPABASE_SERVICE_ROLE_KEY) {
+    const admin = createAdmin(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY
+    )
+    const { data: linked } = await admin
+      .from('client_facilities')
+      .select('sp_org_id')
+      .eq('facility_org_id', profile.org_id)
+      .limit(1)
+    const spOrgId = linked?.[0]?.sp_org_id
+    if (spOrgId) {
+      const { data: partner } = await admin
+        .from('organizations')
+        .select('referral_code')
+        .eq('id', spOrgId)
+        .single()
+      refCode = partner?.referral_code || null
+    }
+  }
 
   const { data: org } = await supabase
     .from('organizations').select('name, org_type').eq('id', profile.org_id).single()

@@ -21,6 +21,11 @@ export default function ClientFacilitiesPage() {
 
     const { data: orgData } = await supabase
       .from('organizations').select('*').eq('id', profile.org_id).single()
+    if (orgData?.org_type === 'service_provider' && !orgData.referral_code) {
+      const linkRes = await fetch('/api/sp/referral-link', { method: 'POST' })
+      const link = await linkRes.json()
+      if (link.referral_code) orgData.referral_code = link.referral_code
+    }
     setOrg(orgData)
 
     const { data: clientData } = await supabase

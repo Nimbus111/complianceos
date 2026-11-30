@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import FeatureCards from './FeatureCards'
+import type { CardGuideView } from '@/lib/guide'
 
 const MACHINE_CARDS = ['Equipment & Safety', 'Equipment QA', 'Technique Charts']
 const MACHINE_ROUTES: Record<string, string> = {
@@ -20,10 +21,11 @@ interface Props {
   equipment: Machine[]
   features: any[]
   activityMap: Record<string, boolean>
+  guides?: Record<string, CardGuideView>
   machineLimit?: number
 }
 
-export default function DashboardMachineView({ equipment, features, activityMap, machineLimit }: Props) {
+export default function DashboardMachineView({ equipment, features, activityMap, guides, machineLimit }: Props) {
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const [addingMachine, setAddingMachine] = useState(false)
   const xrayMachines = equipment.filter((e: any) => !e.device_type || e.device_type === 'x-ray_machine')
@@ -103,7 +105,7 @@ export default function DashboardMachineView({ equipment, features, activityMap,
         </div>
       )}
 
-      <FeatureCards features={activeFeatures} activityMap={activityMap} />
+      <FeatureCards features={activeFeatures} activityMap={activityMap} guides={guides} />
     </div>
   )
 }

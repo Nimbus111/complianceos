@@ -16,6 +16,7 @@ function SignupForm() {
   const [sent, setSent] = useState(false)
 
   const isServiceProvider = accountType === 'service_provider'
+  const referralCode = searchParams.get('ref') || ''
 
   const handleSignup = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -27,7 +28,10 @@ function SignupForm() {
       password,
       options: {
         emailRedirectTo: `${window.location.origin}/auth/callback?type=${accountType}`,
-        data: { account_type: accountType }
+        data: {
+          account_type: accountType,
+          ...(referralCode ? { referral_code: referralCode } : {}),
+        }
       }
     })
     if (signUpError) { setError(signUpError.message); setLoading(false); return }
@@ -63,6 +67,9 @@ function SignupForm() {
           </span>
           <h1 style={{ fontSize: '26px', fontWeight: '500', color: '#0d2d5e', marginTop: '8px', marginBottom: '6px' }}>Create your account</h1>
           <p style={{ fontSize: '13px', color: '#4a6d8c' }}>14-day free trial · No credit card required to start</p>
+          {referralCode && !isServiceProvider && (
+            <p style={{ fontSize: '13px', color: '#2d6a4f', marginTop: '8px' }}>This signup is linked to partner code {referralCode}.</p>
+          )}
         </div>
 
         <div style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '12px', padding: '28px' }}>

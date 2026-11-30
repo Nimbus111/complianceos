@@ -5,8 +5,9 @@ import AcknowledgeButton from '../components/AcknowledgeButton'
 import GettingStartedPanel from '../components/GettingStartedPanel'
 import InstallationPacketBanner from '../components/InstallationPacketBanner'
 import DashboardMachineView from '../components/DashboardMachineView'
-import DashboardEmptyPrompts from '../components/DashboardEmptyPrompts'
 import ActivityLog from '../components/ActivityLog'
+import NextStep from '../components/NextStep'
+import { buildGuideCards, parseDecisions, presentCard, pickNextStep, type CardGuideView } from '@/lib/guide'
 import SPDashboardClient from '../components/SPDashboardClient'
 import UpgradeButton from '../components/UpgradeButton'
 import RequiredActions from '../components/RequiredActions'
@@ -212,6 +213,12 @@ const isSP = org?.org_type === 'service_provider'
     .eq('org_id', profile.org_id)
     .in('period', [monthPeriod, yearPeriod])
 
+  const { data: guideRows } = await supabase
+    .from('site_activity_completions')
+    .select('activity_type, period')
+    .eq('org_id', profile.org_id)
+    .like('activity_type', 'guide:%')
+
   const completedTaskIds = (completions || []).map((c: any) => c.task_id)
 
   const filteredTasks = (tasks || []).filter((task: any) => {
@@ -254,10 +261,30 @@ const isSP = org?.org_type === 'service_provider'
     }
   })
 
-  const completedFilteredTaskIds = completedTaskIds.filter((id: string) =>
-    (filteredTasks as any[]).some((t: any) => t.id === id)
-  )
-   const scorableBase = (filteredTasks || tasks || []).filter((t: any) => t.urgency !== 'Advisory')
+  const scorableBase = (filteredTasks || []).filter((t: any) => t.urgency !== 'Advisory')
+  const requiredIds = new Set(scorableBase.map((task: any) => task.id))
+  const recommendedTasks = (tasks || []).filter((task: any) => !requiredIds.has(task.id))
+  const guideCards = buildGuideCards({
+    equipmentCount: equipmentCount || 0,
+    qaCount: qaCount || 0,
+    operatorCount: operatorCount || 0,
+    docCount: docCount || 0,
+    rspCount: rspCount || 0,
+    calendarCount: calendarCount || 0,
+    ktsCompleted: ktsCompleted || 0,
+    ktsTotal: ktsItems?.length || 0,
+    techniqueAccessed: Boolean(org?.technique_chart_accessed),
+  })
+  const today = new Date().toISOString().slice(0, 10)
+  const cardDecisions = parseDecisions(guideRows || [])
+  const cardGuides: Record<string, CardGuideView> = {}
+  for (const card of guideCards) cardGuides[card.name] = presentCard(card, cardDecisions[card.name], today)
+  const nextStep = pickNextStep({
+    requiredTasks: scorableBase,
+    cards: guideCards,
+    views: cardGuides,
+    completedIds: completedTaskIds,
+  })
   const nonAdvisoryCount = scorableBase.length
   const completedNonAdvisory = completedTaskIds.filter((id: string) =>
     scorableBase.some((t: any) => t.id === id)
@@ -355,20 +382,9 @@ const isSP = org?.org_type === 'service_provider'
           </div>
         )}
 
-        {(equipmentCount || 0) > 0 && (qaCount || 0) === 0 && (
-              <div style={{ background: '#fff6e8', border: '1px solid #f0d4a0', borderRadius: '10px', padding: '12px 18px', marginBottom: '16px', display: 'flex', alignItems: 'center', gap: '12px' }}>
-                <span style={{ fontSize: '18px', flexShrink: 0 }}>⚙️</span>
-                <div style={{ flex: 1 }}>
-                  <p style={{ fontSize: '13px', fontWeight: '500', color: '#9a3510', margin: '0 0 2px' }}>Equipment QA procedures not set up</p>
-                  <p style={{ fontSize: '12px', color: '#9a3510', margin: 0 }}>You have equipment on file — add your manufacturer-recommended QA procedures to stay inspection ready.</p>
-                </div>
-                <a href="/dashboard/equipment-qa" style={{ fontSize: '12px', fontWeight: '500', color: '#fff', background: '#9a3510', padding: '6px 14px', borderRadius: '7px', textDecoration: 'none', whiteSpace: 'nowrap', flexShrink: 0 }}>
-                  Set up QA →
-                </a>
-              </div>
-            )}
+            <NextStep step={nextStep} />
             <ActivityLog completedActivities={activityCompletions || []} />
-      <RequiredActions tasks={filteredTasks || []} completedIds={completedFilteredTaskIds} facilityState={activeOrg?.facility_state} />
+      <RequiredActions tasks={scorableBase} recommended={recommendedTasks} completedIds={completedTaskIds} facilityState={activeOrg?.facility_state} />
 
         <div style={{ marginBottom: '28px' }}>
           <h1 style={{ fontSize: '24px', fontWeight: '500', color: '#0d2d5e', marginBottom: '6px' }}>
@@ -395,20 +411,13 @@ const isSP = org?.org_type === 'service_provider'
               )}
             </div>
             <p style={{ fontSize: '13px', color: '#827d76', lineHeight: '1.55', marginBottom: '6px' }}>
-              {inspectionReady ? 'All required actions complete — your facility is inspection ready.' : `Check off your Required Actions above to build toward 100% — ${nonAdvisoryCount - completedNonAdvisory} item${nonAdvisoryCount - completedNonAdvisory !== 1 ? 's' : ''} remaining.`}
+              {inspectionReady ? 'Every state-required action is checked. The cards below stay open until you finish them or set them aside. Setting one aside does not change this score.' : `${nonAdvisoryCount - completedNonAdvisory} required item${nonAdvisoryCount - completedNonAdvisory !== 1 ? 's' : ''} still open. Finish them in any order.`}
             </p>
             <a href="/dashboard/report" style={{ fontSize: '12px', color: '#1a5fa8', fontWeight: '500', textDecoration: 'none' }}>View Inspection Report →</a>
           </div>
         </div>
 
-        <DashboardEmptyPrompts
-              taskPct={taskPct}
-              equipmentCount={equipmentCount || 0}
-              docCount={docCount || 0}
-              operatorCount={operatorCount || 0}
-              rspCount={rspCount || 0}
-            />
-            <DashboardMachineView equipment={equipmentList || []} features={features} activityMap={activityMap} machineLimit={org?.machine_limit || 3} />
+            <DashboardMachineView equipment={equipmentList || []} features={features} activityMap={activityMap} guides={cardGuides} machineLimit={org?.machine_limit || 3} />
 
         <BadgesSection
               badges={badges || []}

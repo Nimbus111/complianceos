@@ -8,6 +8,8 @@ import AdminAccessForm from '../components/admin/AdminAccessForm'
 import AdminPartnerForm from '../components/admin/AdminPartnerForm'
 import AdminReferralsTable from '../components/admin/AdminReferralsTable'
 import AdminReferralForm from '../components/admin/AdminReferralForm'
+import PartnerLinks from '../components/admin/PartnerLinks'
+import { ensureOrgReferralCode, referralUrl } from '@/lib/referral'
 
 export default async function AdminPage() {
   const supabase = await createClient()
@@ -45,6 +47,31 @@ export default async function AdminPage() {
     const prof = (allProfiles || []).find((p: any) => p.id === u.id)
     if (prof?.org_id) emailMap[prof.org_id] = u.email || ''
   })
+  const { data: partnerOrgs } = await adminDb
+    .from('organizations')
+    .select('id, name, referral_code, partner_since, subscriptions(is_partner, stripe_subscription_id)')
+    .eq('org_type', 'service_provider')
+    .order('name')
+
+  const partnerLinks = []
+  for (const org of partnerOrgs || []) {
+    const code = (org.referral_code as string | null) || await ensureOrgReferralCode(adminDb, org.id) || ''
+    const subscription = Array.isArray(org.subscriptions) ? org.subscriptions[0] : org.subscriptions
+    const permanent = Boolean(
+      org.partner_since
+      || subscription?.is_partner
+      || String(subscription?.stripe_subscription_id || '').startsWith('complimentary')
+    )
+    if (!code) continue
+    partnerLinks.push({
+      id: org.id,
+      name: org.name || 'Partner',
+      referral_code: code,
+      referral_url: referralUrl(code),
+      kind: permanent ? 'Permanent partner' : 'Paying dealer',
+    })
+  }
+
   const enterpriseCount = (enterprises || []).length
 
   return (
@@ -84,6 +111,8 @@ export default async function AdminPage() {
           <AdminPartnerForm />
             <AdminReferralsTable />
         </div>
+
+        <PartnerLinks partners={partnerLinks} />
 
         {/* Subscriber table */}
         <div style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '12px', marginTop: '24px', overflow: 'hidden' }}>

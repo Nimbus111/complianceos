@@ -1,21 +1,12 @@
 import { createClient } from '@/lib/supabase/server'
 import { createClient as createAdmin } from '@supabase/supabase-js'
 import { NextResponse } from 'next/server'
+import { uniqueReferralCode } from '@/lib/referral'
 
 const getAdmin = () => createAdmin(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 )
-
-function generateReferralCode(companyName: string): string {
-  const prefix = companyName
-    .toUpperCase()
-    .replace(/[^A-Z0-9]/g, '')
-    .slice(0, 4)
-    .padEnd(4, 'X')
-  const suffix = Math.random().toString(36).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4).padEnd(4, '0')
-  return `${prefix}-${suffix}`
-}
 
 export async function POST(request: Request) {
   try {
@@ -27,7 +18,7 @@ export async function POST(request: Request) {
     const { companyName, primaryState, statesServed, specialties, contactName, contactPhone } = body
 
     const admin = getAdmin()
-    const referralCode = generateReferralCode(companyName)
+    const referralCode = await uniqueReferralCode(admin, companyName)
 
     const { data: org, error: orgError } = await admin
       .from('organizations')

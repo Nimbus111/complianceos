@@ -1,8 +1,8 @@
 'use client'
 
-import { useState, useEffect, useCallback, Suspense } from 'react'
+import { useState, useEffect, useRef, Suspense } from 'react'
 import { createClient } from '@/lib/supabase/client'
-import { useRouter } from 'next/navigation'
+import { useRouter, useSearchParams } from 'next/navigation'
 
 const FACILITY_TYPES = [
   'Dental Office','Podiatry Clinic','Chiropractic Clinic','Imaging Center',
@@ -34,6 +34,8 @@ function OnboardingForm() {
   const [saving, setSaving] = useState(false)
   const [referralCode, setReferralCode] = useState('')
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const appliedReferral = useRef(false)
 
   const [facilityName, setFacilityName] = useState('')
   const [facilityType, setFacilityType] = useState('')
@@ -54,16 +56,25 @@ function OnboardingForm() {
     const supabase = createClient()
     supabase.auth.getUser().then(({ data: { user } }) => {
       if (!user) { router.push('/login'); return }
-      if (user.user_metadata?.referral_code) {
-        setReferralCode(user.user_metadata.referral_code)
-      }
+      const fromLink = searchParams.get('ref') || user.user_metadata?.referral_code || ''
+      if (fromLink) setReferralCode(fromLink)
     })
     supabase.from('organizations')
       .select('id, name, referral_code, dealer_phone, dealer_email')
       .eq('org_type', 'service_provider')
       .order('name')
       .then(({ data }) => { if (data) setSpOrgs(data) })
-  }, [router])
+  }, [router, searchParams])
+
+  useEffect(() => {
+    if (appliedReferral.current || !referralCode || spOrgs.length === 0) return
+    const match = spOrgs.find(o => o.referral_code === referralCode)
+    appliedReferral.current = true
+    if (match) {
+      setDealerMode('subscriber')
+      setSelectedSpOrg(match.id)
+    }
+  }, [referralCode, spOrgs])
 
   const toggleModality = (m: string) =>
     setSelectedModalities(prev => prev.includes(m) ? prev.filter(x => x !== m) : [...prev, m])
@@ -210,6 +221,11 @@ function OnboardingForm() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
               <p style={{ fontSize: '13px', color: '#4a6d8c', margin: 0, lineHeight: '1.6' }}>
                 Adding your dealer gives you one-tap access to their support line directly from your dashboard. This step is optional.
+                {referralCode && (
+                  <span style={{ display: 'block', marginTop: '8px', color: '#2d6a4f' }}>
+                    Partner code {referralCode} is already attached. Their commission is recorded even if you skip this step.
+                  </span>
+                )}
               </p>
 
               {!dealerMode && (

@@ -16,11 +16,12 @@ interface Task {
 
 interface Props {
   tasks: Task[]
+  recommended?: Task[]
   completedIds: string[]
   facilityState?: string
 }
 
-export default function RequiredActions({ tasks, completedIds, facilityState }: Props) {
+export default function RequiredActions({ tasks, recommended = [], completedIds, facilityState }: Props) {
   const [checked, setChecked] = useState<Set<string>>(new Set(completedIds))
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
 
@@ -43,6 +44,7 @@ export default function RequiredActions({ tasks, completedIds, facilityState }: 
   }
 
   const [showOngoing, setShowOngoing] = useState(false)
+  const [showWorth, setShowWorth] = useState(true)
 
   const immeditateTasks = tasks.filter(t => t.urgency === 'Immediate')
   const ongoingTasks = tasks.filter(t => t.urgency === 'Ongoing')
@@ -56,7 +58,9 @@ export default function RequiredActions({ tasks, completedIds, facilityState }: 
   const totalCompleted = scorable.filter((t: any) => checked.has(t.id)).length
   const pct = totalApplicable > 0 ? Math.round((totalCompleted / totalApplicable) * 100) : 0
 
-  if (tasks.length === 0) return (
+  const worthOpen = recommended.filter(task => !checked.has(task.id)).length
+
+  if (tasks.length === 0 && recommended.length === 0) return (
     <div style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '12px', padding: '24px', textAlign: 'center' }}>
       <p style={{ fontSize: '13px', color: '#a8a39c', margin: 0 }}>
         No regulation data found for your state and facility type.{' '}
@@ -66,14 +70,15 @@ export default function RequiredActions({ tasks, completedIds, facilityState }: 
   )
 
   return (
-    <div style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '12px', overflow: 'hidden', marginBottom: '20px' }}>
+    <div id="required-actions" style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '12px', overflow: 'hidden', marginBottom: '20px' }}>
 
       {/* Header */}
       <div style={{ padding: '14px 20px', background: '#0d2d5e', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <div>
           <p style={{ fontSize: '14px', fontWeight: '500', color: '#fff', margin: 0 }}>Required Actions</p>
           <p style={{ fontSize: '11px', color: '#8bb4d4', margin: '2px 0 0' }}>
-            {totalCompleted} of {totalApplicable} required actions complete · filtered to your state and modalities
+            {totalCompleted} of {totalApplicable} required by {facilityState || 'your state'}
+            {recommended.length > 0 ? ` · ${worthOpen} more are worth doing` : ''}
           </p>
         </div>
         <div style={{ textAlign: 'right' }}>
@@ -178,6 +183,37 @@ export default function RequiredActions({ tasks, completedIds, facilityState }: 
             {ongoingTasks.filter(t => checked.has(t.id)).length} of {ongoingTasks.length} complete
           </span>
         </button>
+      )}
+
+      {recommended.length > 0 && (
+        <div id="worth-doing" style={{ borderTop: '1px solid #eef3fb' }}>
+          <button onClick={() => setShowWorth(!showWorth)}
+            style={{ width: '100%', padding: '12px 20px', background: '#f8fffe', border: 'none', cursor: 'pointer', textAlign: 'left', fontFamily: 'Inter, system-ui, sans-serif' }}>
+            <span style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#2d6a4f' }}>
+              {showWorth ? '▲' : '▾'} Worth doing anyway — {recommended.filter(task => checked.has(task.id)).length}/{recommended.length}
+            </span>
+            <span style={{ display: 'block', fontSize: '12px', color: '#4a6d8c', marginTop: '4px', lineHeight: 1.5 }}>
+              Your state does not require these. They still help the staff. Checking one does not change the inspection score.
+            </span>
+          </button>
+          {showWorth && recommended.map(task => {
+            const done = checked.has(task.id)
+            return (
+              <div key={task.id} style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', padding: '9px 16px 9px 20px', background: done ? '#f8fffe' : '#fff', borderTop: '1px solid #f4f7fb', borderLeft: '3px solid #b8e8cc' }}>
+                <button onClick={() => toggle(task.id)}
+                  style={{ width: '20px', height: '20px', borderRadius: '4px', border: `2px solid ${done ? '#40916c' : '#c2ddf0'}`, background: done ? '#40916c' : '#fff', cursor: 'pointer', flexShrink: 0, marginTop: '1px', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0 }}>
+                  {done && <span style={{ color: '#fff', fontSize: '12px', lineHeight: 1 }}>✓</span>}
+                </button>
+                <div style={{ flex: 1 }}>
+                  <p style={{ fontSize: '13px', fontWeight: done ? '400' : '500', color: done ? '#a8a39c' : '#0d2d5e', margin: 0, textDecoration: done ? 'line-through' : 'none' }}>{task.task_text}</p>
+                  {task.link_to && !done && (
+                    <a href={task.link_to} style={{ fontSize: '10px', color: '#1a5fa8', textDecoration: 'none' }}>Open →</a>
+                  )}
+                </div>
+              </div>
+            )
+          })}
+        </div>
       )}
 
       {pct === 100 && (

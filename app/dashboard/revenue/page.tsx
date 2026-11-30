@@ -21,6 +21,11 @@ export default function RevenuePage() {
     const { data: profile } = await supabase.from('profiles').select('org_id').eq('id', user.id).single()
     if (!profile?.org_id) { router.push('/onboarding'); return }
     const { data: orgData } = await supabase.from('organizations').select('*').eq('id', profile.org_id).single()
+    if (orgData?.org_type === 'service_provider' && !orgData.referral_code) {
+      const linkRes = await fetch('/api/sp/referral-link', { method: 'POST' })
+      const link = await linkRes.json()
+      if (link.referral_code) orgData.referral_code = link.referral_code
+    }
     setOrg(orgData)
     const { data: clientData } = await supabase
       .from('client_facilities')
@@ -118,7 +123,9 @@ export default function RevenuePage() {
           <p style={{ fontSize: '14px', fontWeight: '500', color: '#0d2d5e', marginBottom: '12px' }}>How commissions work</p>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
             {[
-              { step: '1', text: `Share your referral link: app.theradiologycoach.com/signup?ref=${org?.referral_code}` },
+              { step: '1', text: org?.referral_code
+                ? `Share your referral link: https://app.theradiologycoach.com/signup?ref=${org.referral_code}`
+                : 'Your referral link will appear here once your partner account is ready.' },
               { step: '2', text: 'When a clinic subscribes through your link or selects you as their dealer during signup, they are linked to your account.' },
               { step: '3', text: `You earn ${COMMISSION_RATE * 100}% of their monthly subscription — $${(FACILITY_PRICE * COMMISSION_RATE).toFixed(2)} per facility — recorded here on every payment.` },
               { step: '4', text: 'Commissions marked Pending are calculated and verified. Payments are processed monthly on the 15th once your account is verified.' },
