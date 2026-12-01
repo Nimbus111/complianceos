@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { analytics } from '@heycatch/sdk'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 
@@ -25,12 +26,27 @@ export default function AcceptInviteClient({ token, orgId, email }: { token: str
     setLoading(true)
     setError('')
 
+    let userId = ''
+    let userEmail = ''
     if (mode === 'signup') {
-      const { error: err } = await supabase.auth.signUp({ email: form.email, password: form.password })
+      const { data, error: err } = await supabase.auth.signUp({ email: form.email, password: form.password })
       if (err) { setError(err.message); setLoading(false); return }
+      if (!data.session) {
+        setError('Check your email to confirm the account, then return and choose Log in.')
+        setLoading(false)
+        return
+      }
+      userId = data.user?.id || ''
+      userEmail = data.user?.email || ''
     } else {
-      const { error: err } = await supabase.auth.signInWithPassword({ email: form.email, password: form.password })
+      const { data, error: err } = await supabase.auth.signInWithPassword({ email: form.email, password: form.password })
       if (err) { setError(err.message); setLoading(false); return }
+      userId = data.user?.id || ''
+      userEmail = data.user?.email || ''
+    }
+    if (userId) {
+      analytics.setIdentity(userId, userEmail ? { email: userEmail } : {})
+      if (mode === 'signup') analytics.trackEvent('signup_completed')
     }
 
     await accept()

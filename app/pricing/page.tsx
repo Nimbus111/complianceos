@@ -1,4 +1,24 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: { absolute: 'X-ray Compliance Pricing - $49/mo for Medical Facilities' },
+  description: 'Professional membership is $49 a month for one medical facility. Dealer and service provider membership is $149 a month. The requirement search stays free.',
+  openGraph: {
+    title: 'X-ray Compliance Pricing - $49/mo for Medical Facilities',
+    description: 'Professional membership is $49 a month for one medical facility. Dealer and service provider membership is $149 a month.',
+    url: 'https://app.theradiologycoach.com/pricing',
+  },
+}
+
+const PRICING_FAQ = [
+  { q: 'Do I need a credit card for the free trial?', a: 'Yes. Start your 14-day free trial with a card on file. Card payments are processed by Stripe. You will not be charged until after the trial period ends. Cancel anytime before then and you will not be billed.' },
+  { q: 'Can I cancel anytime?', a: 'Yes — cancel from the Manage Subscription page at any time. You keep full access until the end of your current billing period.' },
+  { q: 'What is the 60% referral commission?', a: 'Dealer and Service Provider accounts earn 60% of each referred facility\'s monthly subscription ($29.40/month per facility) as long as they remain subscribed.' },
+  { q: 'What is the Enterprise tier?', a: 'Coming soon. Starting at $1,100/month for facilities with 4 or more x-ray machines or more than one location. Email info@theradiologycoach.com to join the waitlist.' },
+  { q: 'How current is the regulation data?', a: 'Regulation data is synced from our Airtable database and updated continuously as states update their requirements. Data currency is noted on each search result.' },
+  { q: 'Does the AI assistant use my facility data?', a: 'Yes. The AI automatically uses your facility name, state, modalities, and facility type to give you state-specific answers grounded in regulation data.' },
+]
 
 const CHECK = () => (
   <span style={{ color: '#40916c', fontSize: '16px' }}>✓</span>
@@ -10,13 +30,25 @@ const CROSS = () => (
 export default function PricingPage() {
   return (
     <div style={{ minHeight: '100vh', fontFamily: 'Inter, system-ui, sans-serif', background: '#f0f4f8' }}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@type': 'FAQPage',
+          mainEntity: PRICING_FAQ.map(item => ({
+            '@type': 'Question',
+            name: item.q,
+            acceptedAnswer: { '@type': 'Answer', text: item.a },
+          })),
+        }) }}
+      />
 
-      <nav style={{ background: '#0d2d5e', padding: '0 32px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <nav className="price-nav" style={{ background: '#0d2d5e', padding: '0 32px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <p style={{ color: '#fff', fontSize: '14px', fontWeight: '500', margin: 0 }}>X-ray Compliance Hub</p>
           <p style={{ color: '#8bb4d4', fontSize: '11px', margin: 0 }}>Powered by The Radiology Coach</p>
         </div>
-        <div style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
+        <div className="price-nav-links" style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
           <Link href="/" style={{ color: '#8bb4d4', fontSize: '13px', textDecoration: 'none' }}>Search</Link>
           <Link href="/about" style={{ color: '#8bb4d4', fontSize: '13px', textDecoration: 'none' }}>About</Link>
           <Link href="/login" style={{ color: '#fff', fontSize: '13px', textDecoration: 'none', border: '1px solid rgba(255,255,255,0.25)', padding: '6px 16px', borderRadius: '8px' }}>Sign in</Link>
@@ -35,10 +67,23 @@ export default function PricingPage() {
         </p>
       </div>
 
+      <style>{`
+        .price-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 48px; }
+        .price-faq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+        .price-table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        .price-table { width: 100%; min-width: 640px; border-collapse: collapse; }
+        @media (max-width: 720px) {
+          .price-grid, .price-faq { grid-template-columns: 1fr; }
+          .price-nav { height: auto !important; padding: 12px 16px !important; flex-wrap: wrap; gap: 10px; }
+          .price-nav-links { flex-wrap: wrap; gap: 8px !important; }
+          .price-nav-links a { min-height: 44px; display: inline-flex; align-items: center; }
+        }
+      `}</style>
+
       <div style={{ maxWidth: '1000px', margin: '0 auto', padding: '48px 24px' }}>
 
         {/* Pricing cards */}
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '16px', marginBottom: '48px' }}>
+        <div className="price-grid">
 
           {/* Free */}
           <div style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '14px', padding: '24px', display: 'flex', flexDirection: 'column' }}>
@@ -61,6 +106,7 @@ export default function PricingPage() {
             <p style={{ fontSize: '11px', fontWeight: '500', color: '#8bb4d4', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>Professional</p>
             <p style={{ fontSize: '32px', fontWeight: '500', color: '#fff', marginBottom: '2px' }}>$49</p>
             <p style={{ fontSize: '12px', color: '#8bb4d4', marginBottom: '6px' }}>per month · Medical Facility</p>
+            <p style={{ fontSize: '12px', color: '#c5d8ea', marginBottom: '6px' }}>Less than one failed-inspection fine</p>
             <p style={{ fontSize: '11px', color: '#40916c', fontWeight: '500', marginBottom: '16px' }}>14-day free trial</p>
             <p style={{ fontSize: '13px', color: '#8bb4d4', lineHeight: '1.6', marginBottom: '20px', flex: 1 }}>
               Full compliance toolkit for facilities with 1–3 x-ray machines. One location.
@@ -87,25 +133,27 @@ export default function PricingPage() {
           {/* Enterprise */}
           <div style={{ background: '#fff', border: '2px solid #0d2d5e', borderRadius: '14px', padding: '24px', display: 'flex', flexDirection: 'column' }}>
             <p style={{ fontSize: '11px', fontWeight: '500', color: '#a8a39c', textTransform: 'uppercase', letterSpacing: '0.08em', marginBottom: '8px' }}>Enterprise</p>
-            <p style={{ fontSize: '32px', fontWeight: '500', color: '#a8a39c', marginBottom: '4px' }}>Custom</p>
-            <p style={{ fontSize: '12px', color: '#a8a39c', marginBottom: '16px' }}>per month</p>
+            <p style={{ fontSize: '22px', fontWeight: '500', color: '#0d2d5e', marginBottom: '4px', lineHeight: 1.25 }}>Coming soon</p>
+            <p style={{ fontSize: '12px', color: '#a8a39c', marginBottom: '16px' }}>Starting at $1,100/month</p>
             <p style={{ fontSize: '13px', color: '#4a6d8c', lineHeight: '1.6', marginBottom: '20px', flex: 1 }}>
-              Multi-location compliance management — portfolio dashboard, per-site tracking, invite managers, enterprise reporting, and activity monitoring across all facilities. Starting at $1,100/month. support, and volume licensing.
+              Multi-location compliance management: a portfolio dashboard, per-site tracking, invited managers, enterprise reporting, and activity monitoring across all facilities.
             </p>
-            <a href="mailto:info@theradiologycoach.com?subject=Enterprise Demo Request"
+            <a href="mailto:info@theradiologycoach.com?subject=Enterprise%20waitlist"
                   style={{ display: 'block', textAlign: 'center', padding: '10px 16px', background: '#0d2d5e', color: '#fff', borderRadius: '8px', textDecoration: 'none', fontSize: '13px', fontWeight: '500', fontFamily: 'Inter, system-ui, sans-serif' }}>
-                  Request a Demo →
+                  Join the waitlist
                 </a>
           </div>
 
         </div>
 
         {/* Feature comparison */}
-        <div style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '14px', overflow: 'hidden', marginBottom: '40px' }}>
+        <div style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '14px', marginBottom: '40px' }}>
           <div style={{ padding: '20px 28px', borderBottom: '1px solid #eef3fb' }}>
             <p style={{ fontSize: '15px', fontWeight: '500', color: '#0d2d5e', margin: 0 }}>What&apos;s included</p>
+          <p style={{ fontSize: '12px', color: '#4a6d8c', margin: '8px 0 0' }}>Swipe sideways to see Free, Professional, Dealer, and Enterprise.</p>
           </div>
-          <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <div className="price-table-wrap">
+          <table className="price-table">
             <thead>
               <tr style={{ background: '#f4f7fb' }}>
                 <th style={{ padding: '12px 28px', textAlign: 'left', fontSize: '12px', color: '#827d76', fontWeight: '500' }}>Feature</th>
@@ -156,6 +204,7 @@ export default function PricingPage() {
               ))}
             </tbody>
           </table>
+          </div>
         </div>
 
         {/* FAQ */}
@@ -164,15 +213,8 @@ export default function PricingPage() {
             <span style={{ fontSize: '11px', fontWeight: '500', color: '#1a5fa8', textTransform: 'uppercase', letterSpacing: '0.1em', whiteSpace: 'nowrap' }}>Common questions</span>
             <div style={{ flex: 1, height: '1px', background: '#c2ddf0' }} />
           </div>
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '16px' }}>
-            {[
-              { q: 'Do I need a credit card for the free trial?', a: 'Yes. Start your 14-day free trial with a card on file. You will not be charged until after the trial period ends. Cancel anytime before then and you will not be billed.' },
-              { q: 'Can I cancel anytime?', a: 'Yes — cancel from the Manage Subscription page at any time. You keep full access until the end of your current billing period.' },
-              { q: 'What is the 60% referral commission?', a: 'Dealer and Service Provider accounts earn 60% of each referred facility\'s monthly subscription ($29.40/month per facility) as long as they remain subscribed.' },
-              { q: 'What is the Enterprise tier?', a: 'Enterprise is designed for facilities with 4 or more x-ray machines or multiple locations. Coming soon — contact us if you have an immediate need.' },
-              { q: 'How current is the regulation data?', a: 'Regulation data is synced from our Airtable database and updated continuously as states update their requirements. Data currency is noted on each search result.' },
-              { q: 'Does the AI assistant use my facility data?', a: 'Yes. The AI automatically uses your facility name, state, modalities, and facility type to give you state-specific answers grounded in regulation data.' },
-            ].map(item => (
+          <div className="price-faq">
+            {PRICING_FAQ.map(item => (
               <div key={item.q} style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '10px', padding: '18px 20px' }}>
                 <p style={{ fontSize: '13px', fontWeight: '500', color: '#0d2d5e', marginBottom: '6px' }}>{item.q}</p>
                 <p style={{ fontSize: '13px', color: '#4a6d8c', lineHeight: '1.65', margin: 0 }}>{item.a}</p>
@@ -185,7 +227,7 @@ export default function PricingPage() {
         <div style={{ background: '#0d2d5e', borderRadius: '14px', padding: '32px', textAlign: 'center' }}>
           <h3 style={{ fontSize: '22px', fontWeight: '500', color: '#fff', marginBottom: '8px' }}>Start your free trial today</h3>
           <p style={{ fontSize: '14px', color: '#8bb4d4', marginBottom: '24px', lineHeight: '1.6' }}>
-            14 days free. No credit card required. Full access to every feature from day one.
+            14 days free, cancel anytime before you&apos;re billed. A card is required to start. Card payments are processed by Stripe. You are not charged until the trial ends.
           </p>
           <div style={{ display: 'flex', gap: '10px', justifyContent: 'center', flexWrap: 'wrap' }}>
             <Link href="/get-started?type=facility" style={{ background: '#fff', color: '#0d2d5e', fontSize: '13px', fontWeight: '500', padding: '10px 24px', borderRadius: '8px', textDecoration: 'none' }}>

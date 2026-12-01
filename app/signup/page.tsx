@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { analytics } from '@heycatch/sdk'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense } from 'react'
@@ -23,7 +24,7 @@ function SignupForm() {
     setLoading(true)
     setError('')
     const supabase = createClient()
-    const { error: signUpError } = await supabase.auth.signUp({
+    const { data, error: signUpError } = await supabase.auth.signUp({
       email,
       password,
       options: {
@@ -35,6 +36,10 @@ function SignupForm() {
       }
     })
     if (signUpError) { setError(signUpError.message); setLoading(false); return }
+    if (data.session && data.user) {
+      analytics.setIdentity(data.user.id, data.user.email ? { email: data.user.email } : {})
+      analytics.trackEvent('signup_completed')
+    }
     setSent(true)
     setLoading(false)
   }
@@ -66,7 +71,7 @@ function SignupForm() {
             {isServiceProvider ? 'Dealer / Service Provider account' : 'Medical Facility account'}
           </span>
           <h1 style={{ fontSize: '26px', fontWeight: '500', color: '#0d2d5e', marginTop: '8px', marginBottom: '6px' }}>Create your account</h1>
-          <p style={{ fontSize: '13px', color: '#4a6d8c' }}>14-day free trial · No credit card required to start</p>
+          <p style={{ fontSize: '13px', color: '#4a6d8c' }}>14-day free trial. A card is required. You are not billed until the trial ends.</p>
           {referralCode && !isServiceProvider && (
             <p style={{ fontSize: '13px', color: '#2d6a4f', marginTop: '8px' }}>This signup is linked to partner code {referralCode}.</p>
           )}

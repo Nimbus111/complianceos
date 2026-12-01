@@ -1,4 +1,15 @@
 import Link from 'next/link'
+import type { Metadata } from 'next'
+
+export const metadata: Metadata = {
+  title: { absolute: 'About The Radiology Coach - X-ray Compliance' },
+  description: 'The Radiology Coach Compliance Hub was designed to fill a gap between x-ray end-users, state radiation control agencies, and x-ray service providers.',
+  openGraph: {
+    title: 'About The Radiology Coach - X-ray Compliance',
+    description: 'The Radiology Coach Compliance Hub was designed to fill a gap between x-ray end-users, state radiation control agencies, and x-ray service providers.',
+    url: 'https://app.theradiologycoach.com/about',
+  },
+}
 
 export default function AboutPage() {
   return (

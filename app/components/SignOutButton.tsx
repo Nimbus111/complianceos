@@ -1,5 +1,6 @@
 'use client'
 
+import { analytics } from '@heycatch/sdk'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 
@@ -9,6 +10,7 @@ export default function SignOutButton() {
   const handleSignOut = async () => {
     const supabase = createClient()
     await supabase.auth.signOut()
+    analytics.resetIdentity()
     router.push('/')
     router.refresh()
   }

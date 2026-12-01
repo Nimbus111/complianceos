@@ -1,6 +1,9 @@
 import { createClient as createAdmin } from '@supabase/supabase-js'
+import { analytics } from '@heycatch/sdk'
 import Stripe from 'stripe'
 import { NextResponse } from 'next/server'
+
+analytics.init({ projectKey: 'hck_pk_mzwpNJAHBJ-WQxks1_W6oCqG45ARV3bX' })
 
 export const dynamic = 'force-dynamic'
 
@@ -60,6 +63,12 @@ if (upsertError) {
 await admin.from('organizations').update({
   subscription_tier: plan === 'service_provider' ? 'service_provider' : 'professional'
 }).eq('id', orgId)
+
+if (userId) {
+  const paidPlan = plan === 'service_provider' ? 'service_provider' : 'professional'
+  await analytics.setIdentity(userId, { plan: paidPlan })
+  await analytics.trackEvent('subscription_started', { plan: paidPlan }, { userId })
+}
 // Referral tracking
         try {
           const refCode = session.metadata?.ref_code

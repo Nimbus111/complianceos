@@ -1,5 +1,8 @@
 import { createClient } from '@/lib/supabase/server'
+import { analytics } from '@heycatch/sdk'
 import { NextResponse } from 'next/server'
+
+analytics.init({ projectKey: 'hck_pk_mzwpNJAHBJ-WQxks1_W6oCqG45ARV3bX' })
 
 export async function GET(request: Request) {
   const { searchParams, origin } = new URL(request.url)
@@ -14,6 +17,10 @@ export async function GET(request: Request) {
         return NextResponse.redirect(`${origin}/reset-password`)
       }
       const { data: { user } } = await supabase.auth.getUser()
+      if (user && type !== 'reset') {
+        await analytics.setIdentity(user.id, user.email ? { email: user.email } : {})
+        await analytics.trackEvent('signup_completed', {}, { userId: user.id, request })
+      }
       const accountType = user?.user_metadata?.account_type || 'facility'
       const refCode = user?.user_metadata?.referral_code || ''
       const redirectUrl = accountType === 'service_provider'

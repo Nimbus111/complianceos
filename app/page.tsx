@@ -1,20 +1,9 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, Suspense } from 'react'
+import { useSearchParams } from 'next/navigation'
 import { createClient } from '@/lib/supabase/client'
-
-const US_STATES = [
-  'Alabama','Alaska','Arizona','Arkansas','California','Colorado',
-  'Connecticut','Delaware','Florida','Georgia','Hawaii','Idaho',
-  'Illinois','Indiana','Iowa','Kansas','Kentucky','Louisiana',
-  'Maine','Maryland','Massachusetts','Michigan','Minnesota',
-  'Mississippi','Missouri','Montana','Nebraska','Nevada',
-  'New Hampshire','New Jersey','New Mexico','New York',
-  'North Carolina','North Dakota','Ohio','Oklahoma','Oregon',
-  'Pennsylvania','Rhode Island','South Carolina','South Dakota',
-  'Tennessee','Texas','Utah','Vermont','Virginia','Washington',
-  'West Virginia','Wisconsin','Wyoming','District of Columbia'
-]
+import { US_STATES } from '@/lib/us-states'
 
 const MODALITY_SEARCH_TERMS: Record<string, string[]> = {
   'General Radiography':     ['General Radiograph', 'GenRad'],
@@ -30,12 +19,26 @@ const FACILITY_SEARCH: Record<string, string> = {
   'Physician Office': 'Medical Clinic',
 }
 
+const FACILITY_TYPE_OPTIONS = [
+  'Dental', 'Podiatry', 'Chiropractic', 'Imaging Center', 'Physician Office',
+  'Urgent Care', 'Veterinary', 'Hospital', 'Other',
+]
+
+function StateFromQuery({ onState }: { onState: (state: string) => void }) {
+  const params = useSearchParams()
+  useEffect(() => {
+    const named = params.get('state')
+    if (named && US_STATES.includes(named)) onState(named)
+  }, [params, onState])
+  return null
+}
+
 export default function HomePage() {
   const [state, setState] = useState('')
   const [modality, setModality] = useState('')
   const [facilityType, setFacilityType] = useState('')
-  const [modalities, setModalities] = useState<any[]>([])
-  const [facilityTypes, setFacilityTypes] = useState<any[]>([])
+  const [modalities, setModalities] = useState(Object.keys(MODALITY_SEARCH_TERMS).map(name => ({ id: name, modality_name: name })))
+  const [facilityTypes, setFacilityTypes] = useState(FACILITY_TYPE_OPTIONS.map(name => ({ id: name, facility_type_name: name })))
   const [results, setResults] = useState<any[] | null>(null)
   const [loading, setLoading] = useState(false)
   const [searched, setSearched] = useState(false)
@@ -45,9 +48,9 @@ export default function HomePage() {
   useEffect(() => {
     const supabase = createClient()
     supabase.from('modalities').select('*').order('sort_order')
-      .then(({ data }) => { if (data) setModalities(data) })
+      .then(({ data }) => { if (data?.length) setModalities(data) })
     supabase.from('facility_types').select('*').order('sort_order')
-      .then(({ data }) => { if (data) setFacilityTypes(data) })
+      .then(({ data }) => { if (data?.length) setFacilityTypes(data) })
   }, [])
 
   const handleSearch = async () => {
@@ -270,8 +273,43 @@ export default function HomePage() {
 
   return (
     <div style={{ minHeight: '100vh', fontFamily: 'Inter, system-ui, sans-serif', background: '#f0f4f8' }}>
+      <Suspense fallback={null}>
+        <StateFromQuery onState={setState} />
+      </Suspense>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          '@context': 'https://schema.org',
+          '@graph': [
+            {
+              '@type': 'Organization',
+              name: 'The Radiology Coach',
+              url: 'https://app.theradiologycoach.com',
+              founder: { '@type': 'Person', name: 'Gregory Turner' },
+              sameAs: [
+                'https://www.theradiologycoach.com',
+                'https://www.youtube.com/c/TheRadiologyCoach',
+                'https://www.linkedin.com/in/greg-turner-1396868/',
+                'https://www.instagram.com/theradiologycoach',
+                'https://www.facebook.com/gturnerconsultants',
+              ],
+            },
+            {
+              '@type': 'Product',
+              name: 'X-ray Compliance Hub',
+              category: 'X-ray compliance software',
+              brand: { '@type': 'Brand', name: 'The Radiology Coach' },
+              description: 'State-specific x-ray compliance requirements for medical facilities.',
+              offers: [
+                { '@type': 'Offer', name: 'Professional', price: '49', priceCurrency: 'USD', description: 'Medical facility, per month' },
+                { '@type': 'Offer', name: 'Dealer / Service Provider', price: '149', priceCurrency: 'USD', description: 'Per month' },
+              ],
+            },
+          ],
+        }) }}
+      />
 
-      <nav style={{ background: '#0d2d5e', padding: '0 32px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      <nav className="hub-nav" style={{ background: '#0d2d5e', padding: '0 32px', height: '64px', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
             <div style={{ width: '36px', height: '36px', borderRadius: '8px', background: 'rgba(255,255,255,0.12)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
@@ -283,7 +321,7 @@ export default function HomePage() {
             </div>
           </div>
         </div>
-        <div style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
+        <div className="hub-nav-links" style={{ display: 'flex', gap: '24px', alignItems: 'center' }}>
           <a href="/about" style={{ color: '#8bb4d4', fontSize: '13px', textDecoration: 'none' }}>About</a>
           <a href="/pricing" style={{ color: '#8bb4d4', fontSize: '13px', textDecoration: 'none' }}>Pricing</a>
           <a href="/login" style={{ color: '#fff', fontSize: '13px', textDecoration: 'none', border: '1px solid rgba(255,255,255,0.25)', padding: '6px 16px', borderRadius: '8px' }}>Sign in</a>
@@ -292,27 +330,67 @@ export default function HomePage() {
       </nav>
 
       <style>{`
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&display=swap');
         .hub-search { display: flex; gap: 12px; align-items: flex-end; flex-wrap: wrap; }
         .hub-paths { display: grid; grid-template-columns: 1fr 1.15fr; gap: 14px; }
-        .hub-pain { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+        .hub-pain { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+        .hub-quotes { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 20px; }
         .hub-toolkit { list-style: none; margin: 0; padding: 18px 22px; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 32px; background: #fff; border: 1px solid #dce8f5; border-radius: 12px; }
         .hub-toolkit li { position: relative; padding-left: 16px; font-size: 14px; line-height: 1.4; color: #0d2d5e; font-weight: 500; }
         .hub-toolkit li::before { content: ""; position: absolute; left: 0; top: 7px; width: 6px; height: 6px; border-radius: 50%; background: #1a5fa8; }
         .hub-toolkit li.hub-more { color: #4a6d8c; font-weight: 500; font-style: italic; }
         .hub-toolkit li.hub-more::before { background: #c2ddf0; }
-        .hub-intro { display: flex; align-items: center; justify-content: space-between; gap: 36px; margin-bottom: 22px; }
-        .hub-doc-wrap { position: relative; width: 232px; flex-shrink: 0; filter: drop-shadow(0 14px 28px rgba(13, 45, 94, 0.16)); }
+        .hub-hero { display: grid; grid-template-columns: 1fr 232px; column-gap: 28px; row-gap: 14px; align-items: start; }
+        .hub-intro { display: contents; }
+        .hub-intro-copy { grid-column: 1; grid-row: 1; }
+        .hub-example { position: relative; margin: 0 0 20px; }
+        .hub-example img { width: 100%; height: auto; display: block; border: 1px solid #dce8f5; border-radius: 10px; box-shadow: 0 10px 24px rgba(13, 45, 94, 0.12); background: #fff; }
+        .hub-example-note {
+          position: absolute; top: 11%; right: 2.5%; margin: 0; max-width: 230px;
+          font-family: "Dancing Script", "Segoe Script", cursive;
+          font-size: 30px; font-weight: 600; line-height: 1.05; color: #0d2d5e;
+          text-align: right; transform: rotate(-8deg); transform-origin: 100% 0;
+          pointer-events: none;
+          text-shadow: 0 0 2px #fff, 1px 1px 0 #fff, -1px 1px 0 #fff, 1px -1px 0 #fff, -1px -1px 0 #fff;
+        }
+        .hub-example figcaption { margin: 8px 0 0; font-size: 12px; line-height: 1.4; color: #4a6d8c; }
+        .hub-doc-wrap { grid-column: 2; grid-row: 1 / span 2; position: relative; width: 232px; flex-shrink: 0; filter: drop-shadow(0 14px 28px rgba(13, 45, 94, 0.16)); }
+        .hub-search-card { grid-column: 1; grid-row: 2; }
         .hub-doc { width: 100%; display: block; }
         .hub-stamp { position: absolute; width: 52%; left: 24%; bottom: 5%; mix-blend-mode: multiply; transform: rotate(-8deg); pointer-events: none; }
-        .hub-amount { white-space: nowrap; font-size: 34px !important; }
+        .hub-amount {
+          white-space: normal;
+          font-size: 42px !important;
+          font-weight: 800 !important;
+          line-height: 1.08 !important;
+          letter-spacing: -0.02em;
+          margin: 0 0 6px;
+          color: #0d2d5e;
+          text-shadow:
+            1px 1px 0 #d5e4f2,
+            2px 2px 0 #8bb4d4,
+            3px 3px 0 #1a5fa8,
+            4px 5px 8px rgba(13, 45, 94, 0.28);
+        }
         @media (max-width: 1100px) {
-          .hub-amount { font-size: 28px !important; }
+          .hub-amount { font-size: 36px !important; }
         }
         @media (max-width: 720px) {
-          .hub-paths, .hub-pain, .hub-toolkit { grid-template-columns: 1fr; }
-          .hub-amount { white-space: normal; font-size: 30px !important; }
+          .hub-paths, .hub-pain, .hub-quotes, .hub-toolkit { grid-template-columns: 1fr; }
+          .hub-amount { white-space: normal; font-size: 34px !important; }
           .hub-intro { flex-direction: column; align-items: flex-start; gap: 18px; }
           .hub-doc-wrap { width: 180px; }
+          .hub-nav { height: auto !important; padding: 12px 16px !important; flex-wrap: wrap; gap: 10px; }
+          .hub-nav-links { flex-wrap: wrap; gap: 8px !important; }
+          .hub-nav-links a { min-height: 44px; display: inline-flex; align-items: center; }
+          .hub-hero { display: flex; flex-direction: column; }
+          .hub-intro { display: contents; }
+          .hub-intro-copy { order: 1; }
+          .hub-search-card { order: 2; }
+          .hub-doc-wrap { order: 3; width: 160px; margin-top: 16px; }
+          .hub-example-note { font-size: 22px; max-width: 160px; top: 12%; }
+          .hub-search { flex-direction: column; align-items: stretch; }
+          .hub-search button { width: 100%; }
         }
       `}</style>
 
@@ -324,25 +402,31 @@ export default function HomePage() {
         </div>
       </div>
 
-      <div style={{ background: '#f0f4f8', padding: '28px 24px 36px' }}>
-        <div style={{ maxWidth: '1040px', margin: '0 auto' }}>
+      <div style={{ background: '#f0f4f8', padding: '16px 24px 28px' }}>
+        <div className="hub-hero" style={{ maxWidth: '1040px', margin: '0 auto' }}>
           <div className="hub-intro">
-            <div>
-              <h1 className="hub-amount" style={{ fontWeight: '600', color: '#0d2d5e', lineHeight: '1.15', margin: '0 0 12px', letterSpacing: '-0.02em' }}>
-                Get your x-ray machines compliant today
+            <div className="hub-intro-copy">
+              <h1 className="hub-amount">
+                Get Your X-ray Machines Compliant TODAY!!
               </h1>
-              <p style={{ fontSize: '18px', color: '#0d2d5e', lineHeight: '1.5', margin: 0, fontWeight: '500' }}>
-                Avoid state fines up to <span style={{ fontWeight: '700' }}>$50K</span> per violation!!
+              <p style={{ fontSize: '15px', color: '#4a6d8c', lineHeight: '1.4', margin: '0 0 6px' }}>
+                Built for practice managers at clinics, chiropractic, podiatry, dental, and veterinary offices.
+              </p>
+              <p style={{ fontSize: '18px', color: '#0d2d5e', lineHeight: '1.4', margin: 0, fontWeight: '500' }}>
+                <span style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}>Avoid state fines</span> up to <span style={{ fontWeight: '700' }}>$50K</span> per violation!!
               </p>
             </div>
             <div className="hub-doc-wrap">
-              <img className="hub-doc" src="/violation-notice.svg?v=5" alt="" />
+              <img className="hub-doc" src="/violation-notice.svg?v=5" alt="Notice of violation from a state radiation control program" />
               <img className="hub-stamp" src="/stamp-x.jpg" alt="Red rubber stamp with an X" />
             </div>
           </div>
 
-          <div style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '12px', padding: '18px 18px 16px', boxShadow: '0 8px 24px rgba(13, 45, 94, 0.06)' }}>
-            <p style={{ fontSize: '15px', fontWeight: '600', color: '#0d2d5e', margin: '0 0 14px' }}>See the requirements for your clinic.</p>
+          <div className="hub-search-card" style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '12px', padding: '18px 18px 16px', boxShadow: '0 8px 24px rgba(13, 45, 94, 0.06)' }}>
+            <p style={{ fontSize: '15px', fontWeight: '600', color: '#0d2d5e', margin: '0 0 6px' }}>See the requirements for your clinic.</p>
+            <p style={{ fontSize: '12px', color: '#4a6d8c', lineHeight: '1.55', margin: '0 0 14px' }}>
+              The search uses the state, facility type, and modalities you choose. An account stores the facility name, equipment, and documents you add.
+            </p>
             <div className="hub-search">
               <div style={{ flex: 1, minWidth: '160px' }}>
                 <label style={{ display: 'block', fontSize: '12px', fontWeight: '600', color: '#0d2d5e', marginBottom: '6px', letterSpacing: '0.04em', textTransform: 'uppercase' }}>State</label>
@@ -373,6 +457,9 @@ export default function HomePage() {
                 {loading ? 'Searching...' : 'Search'}
               </button>
             </div>
+            <p style={{ fontSize: '13px', margin: '12px 0 0' }}>
+              <a href="/requirements" style={{ color: '#1a5fa8', textDecoration: 'none' }}>Open a state&apos;s requirements page</a>
+            </p>
           </div>
         </div>
       </div>
@@ -449,7 +536,7 @@ export default function HomePage() {
                   <a href="/get-started" style={{ display: 'inline-block', background: '#fff', color: '#0d2d5e', fontSize: '14px', fontWeight: '600', padding: '11px 18px', borderRadius: '8px', textDecoration: 'none' }}>
                     Start the 14-day trial
                   </a>
-                  <p style={{ fontSize: '12px', color: '#8bb4d4', margin: '10px 0 0' }}>Professional membership is $49 a month. Cancel anytime.</p>
+                  <p style={{ fontSize: '12px', color: '#8bb4d4', margin: '10px 0 0' }}>Professional membership is $49 a month. A card is required. You are not billed until the trial ends. Cancel anytime.</p>
                 </div>
               </div>
             </div>
@@ -470,6 +557,7 @@ export default function HomePage() {
         { title: 'The unannounced inspection', body: 'State inspectors do not schedule visits. Documentation has to be ready every day.' },
         { title: 'Staff turnover takes compliance with it', body: 'When the person who managed compliance leaves, the record of what was done leaves with them.' },
         { title: 'A citation can stop the room', body: 'A violation can seal equipment. Cancelled appointments are lost revenue.' },
+        { title: 'The renewal nobody is watching', body: 'Registration renewal deadlines do not announce themselves. A lapsed registration is a problem on inspection day.' },
       ].map(card => (
         <div key={card.title} style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '10px', padding: '16px 18px' }}>
           <p style={{ fontSize: '13px', fontWeight: '600', color: '#0d2d5e', margin: '0 0 6px', lineHeight: '1.4' }}>{card.title}</p>
@@ -477,6 +565,12 @@ export default function HomePage() {
         </div>
       ))}
     </div>
+
+    <figure className="hub-example">
+      <img src="/florida-clinic-example.png" alt="Required Actions for a Florida clinic, 3 of 14 complete" />
+      <p className="hub-example-note">Comprehensive checklist and organizer!</p>
+      <figcaption>Florida Clinic Example</figcaption>
+    </figure>
 
     {/* Authority section */}
     <div style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '12px', padding: '28px 32px', marginBottom: '20px', display: 'flex', gap: '28px', alignItems: 'center' }}>
@@ -493,6 +587,18 @@ export default function HomePage() {
         </p>
         <p style={{ fontSize: '12px', color: '#4a6d8c', fontWeight: '500' }}>Gregory Turner · The Radiology Coach · X-ray Compliance Specialist</p>
       </div>
+    </div>
+
+    <div className="hub-quotes">
+      {[
+        { quote: 'I very much appreciate all Greg has done for me, and I enjoyed working with him.', by: 'Andy G. · CEO · Medical Clinic' },
+        { quote: 'Greg Turner provides valuable support with X-ray Safety and Positioning courses, as well as software troubleshooting. He is always quick to respond to questions, offers helpful suggestions and solutions, and goes above and beyond to ensure our clinics and teams have the support they need.', by: 'Kirstin F. · Radiology Services Manager' },
+      ].map(item => (
+        <div key={item.by} style={{ background: '#fff', border: '1px solid #dce8f5', borderRadius: '12px', padding: '18px 22px' }}>
+          <p style={{ fontSize: '15px', fontWeight: '500', color: '#0d2d5e', margin: '0 0 8px', lineHeight: '1.5' }}>&ldquo;{item.quote}&rdquo;</p>
+          <p style={{ fontSize: '12px', color: '#4a6d8c', fontWeight: '500', margin: 0 }}>{item.by}</p>
+        </div>
+      ))}
     </div>
 
     <div style={{ marginBottom: '20px' }}>
@@ -516,6 +622,9 @@ export default function HomePage() {
         ].map(item => <li key={item}>{item}</li>)}
         <li className="hub-more">and more</li>
       </ul>
+      <p style={{ fontSize: '13px', color: '#4a6d8c', lineHeight: '1.6', margin: '12px 0 0' }}>
+        X-ray dealers use the same record as a book of business: the clinics you service, their registrations, and the facilities you refer.
+      </p>
     </div>
 
     {/* Pricing CTA */}
@@ -523,7 +632,7 @@ export default function HomePage() {
       <div>
         <p style={{ color: '#fff', fontSize: '17px', fontWeight: '600', marginBottom: '6px' }}>The trial sets the clinic up. Membership keeps it ready.</p>
         <p style={{ color: '#8bb4d4', fontSize: '13px', lineHeight: '1.6', maxWidth: '520px' }}>
-          Fourteen days walks a manager through the state requirements. After that, the record stays: documents in one place, reminders before important dates, official forms at hand, coaching for a newer manager, and a history of renewals and certifications. $49 a month. Cancel anytime.
+          Fourteen days walks a manager through the state requirements. After that, the record stays: documents in one place, reminders before important dates, official forms at hand, coaching for a newer manager, and a history of renewals and certifications. $49 a month. A card is required. You are not billed until the trial ends. Cancel anytime.
         </p>
       </div>
       <div style={{ display: 'flex', gap: '10px', flexShrink: 0 }}>

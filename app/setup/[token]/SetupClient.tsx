@@ -1,5 +1,6 @@
 'use client'
 import { useState } from 'react'
+import { analytics } from '@heycatch/sdk'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter } from 'next/navigation'
 import { FACILITY_TYPES, MODALITIES, US_STATES } from '@/lib/facility-options'
@@ -35,6 +36,10 @@ export default function SetupClient({ token }: { token: string }) {
       setError('Check your email to confirm the account, then return to this page and choose Log in.')
       setLoading(false)
       return
+    }
+    if (auth.data.user) {
+      analytics.setIdentity(auth.data.user.id, auth.data.user.email ? { email: auth.data.user.email } : {})
+      if (mode === 'signup') analytics.trackEvent('signup_completed')
     }
 
     const res = await fetch('/api/enterprise/setup', {

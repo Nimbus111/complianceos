@@ -1,6 +1,7 @@
 'use client'
 
 import { useState, useEffect } from 'react'
+import { analytics } from '@heycatch/sdk'
 import { createClient } from '@/lib/supabase/client'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { Suspense } from 'react'
@@ -44,15 +45,23 @@ function InviteContent() {
 
     try {
       if (isNewUser) {
-        const { error } = await supabase.auth.signUp({
+        const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: { data: { invite_token: token } }
         })
         if (error) throw error
+        if (!data.session || !data.user) {
+          setErrorMsg('Check your email to confirm the account, then return and sign in.')
+          setStatus('error')
+          return
+        }
+        analytics.setIdentity(data.user.id, data.user.email ? { email: data.user.email } : {})
+        analytics.trackEvent('signup_completed')
       } else {
-        const { error } = await supabase.auth.signInWithPassword({ email, password })
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password })
         if (error) throw error
+        if (data.user) analytics.setIdentity(data.user.id, data.user.email ? { email: data.user.email } : {})
       }
 
       // Call accept API
